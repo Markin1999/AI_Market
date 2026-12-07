@@ -1,0 +1,122 @@
+{
+  "modello": "predittore_gbm_15m_h2.pkl",
+  "orizzonte": 2,
+  "acc_tutto": 53.4,
+  "sweep": [
+    {
+      "target_%": 20.0,
+      "soglia": 0.0191,
+      "copertura_reale_%": 24.1,
+      "preciso_%": 59.6,
+      "trade": 30791,
+      "trade_giorno": 205.3,
+      "lordo_%": 1544.0,
+      "netti": {
+        "0.05%": 4.0,
+        "0.10%": -1535.0
+      },
+      "soldi": {
+        "n": 30791,
+        "tp": 11019,
+        "sl": 8434,
+        "scaduti": 11338,
+        "gross_tot_%": 1543.702392578125,
+        "gross_per_trade_%": 0.05013485625386238,
+        "lordo_vinto_%": 6656.15478515625,
+        "lordo_perso_%": -5112.4521484375
+      }
+    },
+    {
+      "target_%": 10.0,
+      "soglia": 0.0376,
+      "copertura_reale_%": 13.2,
+      "preciso_%": 61.9,
+      "trade": 16789,
+      "trade_giorno": 111.9,
+      "lordo_%": 1219.0,
+      "netti": {
+        "0.05%": 379.0,
+        "0.10%": -460.0
+      },
+      "soldi": {
+        "n": 16789,
+        "tp": 6863,
+        "sl": 4733,
+        "scaduti": 5193,
+        "gross_tot_%": 1218.7138671875,
+        "gross_per_trade_%": 0.07259002327919006,
+        "lordo_vinto_%": 3991.14306640625,
+        "lordo_perso_%": -2772.42919921875
+      }
+    },
+    {
+      "target_%": 5.0,
+      "soglia": 0.0624,
+      "copertura_reale_%": 7.2,
+      "preciso_%": 63.5,
+      "trade": 9164,
+      "trade_giorno": 61.1,
+      "lordo_%": 894.0,
+      "netti": {
+        "0.05%": 436.0,
+        "0.10%": -23.0
+      },
+      "soldi": {
+        "n": 9164,
+        "tp": 4265,
+        "sl": 2631,
+        "scaduti": 2268,
+        "gross_tot_%": 893.7352905273438,
+        "gross_per_trade_%": 0.09752676635980606,
+        "lordo_vinto_%": 2386.501708984375,
+        "lordo_perso_%": -1492.766357421875
+      }
+    },
+    {
+      "target_%": 2.0,
+      "soglia": 0.1136,
+      "copertura_reale_%": 3.1,
+      "preciso_%": 67.9,
+      "trade": 3886,
+      "trade_giorno": 25.9,
+      "lordo_%": 602.0,
+      "netti": {
+        "0.05%": 408.0,
+        "0.10%": 214.0
+      },
+      "soldi": {
+        "n": 3886,
+        "tp": 2185,
+        "sl": 1043,
+        "scaduti": 658,
+        "gross_tot_%": 602.158935546875,
+        "gross_per_trade_%": 0.15495598316192627,
+        "lordo_vinto_%": 1172.570556640625,
+        "lordo_perso_%": -570.4116821289062
+      }
+    },
+    {
+      "target_%": 1.0,
+      "soglia": 0.169,
+      "copertura_reale_%": 1.6,
+      "preciso_%": 69.9,
+      "trade": 2047,
+      "trade_giorno": 13.6,
+      "lordo_%": 409.0,
+      "netti": {
+        "0.05%": 307.0,
+        "0.10%": 205.0
+      },
+      "soldi": {
+        "n": 2047,
+        "tp": 1300,
+        "sl": 501,
+        "scaduti": 246,
+        "gross_tot_%": 409.4586486816406,
+        "gross_per_trade_%": 0.20002864301204681,
+        "lordo_vinto_%": 679.7278442382812,
+        "lordo_perso_%": -270.2691650390625
+      }
+    }
+  ]
+}
