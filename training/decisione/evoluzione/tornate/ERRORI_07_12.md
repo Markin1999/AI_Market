@@ -15,7 +15,7 @@ criterio qui sopra stanno in alto: **A1**, **A2**, **A4**. Dico dove le ho spost
 
 ## APERTI — in ordine di costo
 
-### A1. La cache della griglia non controlla di essere fresca · **NUOVO, e lo metto primo**
+### A1. La cache della griglia non controlla di essere fresca · **CHIUSO il 07/12/2026, 23:50**
 `training/decisione/autopsia/posti.py:155-160` (`carica`), cache ~100 MB in `$TMPDIR`
 (`posti.py:53`).
 
@@ -31,6 +31,31 @@ Trovato da me leggendo `posti.carica` dopo l'avvertenza in `banco.md` §7.
 ha nessuna rete, nemmeno in prosa, e sta sotto *tutte* le misure della tornata.
 **Costo per chiuderlo:** ~5 righe — salvare in `costruisci` l'ultima data del DB (o l'mtime)
 e, in `carica`, rifare o alzare un errore se non combacia. File del pezzo BANCO.
+
+**CHIUSO così**, su richiesta di Marco prima del push (`posti.py` md5
+`675f12ff65a80f597fa2da4077000f3f` → `e3e48cc48d752ae473fa0d9671b95472`):
+
+- `impronta_db(anno)` legge dal DB la finestra che contiene **adesso** (ultima candela e
+  numero di righe). L'mtime è stato scartato di proposito: cambia anche per una scrittura
+  che non aggiunge candele, e non dice fin dove si arriva.
+- `costruisci` scrive quell'impronta dentro la griglia (`dato["impronta_db"]`), e la riga di
+  log del salvataggio ora dice fino a che giorno arriva.
+- `carica` non restituisce più il pickle a scatola chiusa: passa da `fresca(d, anno, cache)`,
+  che **logga la finestra su cui si sta giudicando** e, se non combacia, rifà la griglia.
+- Due livelli, perché una cache scritta prima di oggi non ha l'impronta e non deve costringere
+  a rifare il lavoro per niente: impronta esatta se c'è, altrimenti l'ultimo giorno di borsa
+  che la cache contiene davvero contro l'ultima candela del DB. Il secondo livello può chiedere
+  un rifacimento di troppo, ma al massimo **una volta**: il rifacimento scrive l'impronta.
+- Se il DB non è leggibile la cache si **tiene** e si dice a che finestra si giudica: alzare
+  qui fermerebbe un banco per un motivo che non c'entra col verdetto.
+- `finestra_db(anno)` è il posto unico da cui `costruisci`, `previsioni` e `impronta_db`
+  prendono DB e filtro di date. Prima la stessa scelta era scritta in due punti (righe 76 e
+  412): se divergevano, la cache si dichiarava fresca contro un DB che non era il suo.
+
+Verificato: cache 2026 vera (233 giorni fino al 04/12) e cache 2025 (262 giorni fino al
+31/12) **accettate in 0,1 s senza rifare niente**; finestra più corta → rifà; impronta con
+una riga in meno → rifà; DB inesistente → tiene la cache e lo scrive. `collaudo.py`
+**PASSATO** per intero, compresa la prova «la cache della griglia non è stata riscritta».
 
 ### A2. `--collaudo` scrive ancora sugli stati veri, e a prezzi SIP · **lo alzo di posizione**
 `operativo/virtuale/motore_tornate.py:1057` (il flag), `1080-1083` (`giro(pronti, tickers,
@@ -328,6 +353,7 @@ orari — ed è il motivo per cui il difetto è sopravvissuto a 202 voci di quad
 | C8 | un guardiano dell'apertura contava come «log fermo» la cadenza normale a mercato chiuso (una riga ogni 15 min) | `scratchpad/guardia_apertura.sh` | falso allarme | riscritto (`guardia_apertura2.sh`): il fermo si conta solo quando la riga **non** dice «mercato chiuso», e serve ~24 min |
 | C9 | `prova_telegram.py` si rompeva appena i quattro nomi entravano nel registro (`KeyError: None`, poi `KeyError: 'vista'`), e aveva `attesi = len(reali) + 1` scritto a mano | `operativo/prova_telegram.py` | pezzo CODICE (R4) | rimesso in piedi **per primo**: è l'unico strumento che *dimostra* che i 12 conti e la `dic26a` sono identici a prima. Ed è lui che ha fatto trovare C2 |
 | C10 | «mille alberi LightGBM» | lavagna e registro | `best_iteration_` / `booster_.num_trees()` | sono **277**: 1.000 è il numero chiesto, non quello nel file |
+| C12 | `posti.carica` apriva la cache della griglia (~100 MB in `$TMPDIR`) senza confrontarla col DB e senza una riga di log: dopo la riestensione del DB al 04/12 chi la riusava giudicava su una finestra più corta, **senza nessun avviso** | `training/decisione/autopsia/posti.py` (`carica`, `costruisci`) | pezzo CENSORE, leggendo `posti.carica` dopo l'avvertenza in `banco.md` §7 | `impronta_db` + `fresca` + `finestra_db` (il posto unico per DB e finestra, prima scritto in due punti). Le due cache vere restano accettate in 0,1 s; `collaudo.py` passato. Dettaglio in A1 qui sopra |
 | C11 | «13 messaggi orari» contro «14» letto come un errore | `codice.md` §1.3 / `costruzione.md` §2.4 | `messaggi_orari` eseguita col registro vero | riconciliato: **13 oggi** (il bot aspetta la data), **14** il giorno in cui Marco la scrive, **17** = «dimenticati nel registro» |
 
 ---
@@ -431,8 +457,9 @@ Le metto qui perché valgono come difetti chiusi: prima erano modi di sbagliare 
 
 ## Come leggerei questa lista stasera
 
-- **Due chiusure da pochi minuti ciascuna, che eliminano una classe di errore silenziosa:**
-  A1 (freschezza della cache) e A2 (`--collaudo` che scrive sugli stati veri).
+- **A1 (freschezza della cache) è chiuso** il 07/12 alle 23:50, su richiesta di Marco prima
+  del push. Resta **A2** (`--collaudo` che scrive sugli stati veri), della stessa classe
+  silenziosa e dello stesso costo.
 - **Una da fare col commit, costo ~zero:** A10 (`filtro_gbm_15m_h2.json` in git, e con lui
   lo stack delle tornate).
 - **Una che decide se il secondo giro può partorire un bot:** A5 (un float per giro in
